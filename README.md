@@ -36,15 +36,6 @@ The original dataset contains five sentiment labels. They are consolidated into 
 | Positive, Extremely Positive | Positive |
 | Irrelevant | Removed |
 
-After cleaning the training dataset and removing missing, duplicate, and irrelevant records, the resulting data contains **41,157 tweets**.
-
-| Sentiment | Number of tweets |
-|---|---:|
-| Positive | 18,046 |
-| Negative | 15,398 |
-| Neutral | 7,713 |
-| **Total** | **41,157** |
-
 > **Evaluation note:** Model comparison metrics are calculated using stratified 80/20 train/test splits created from the cleaned training dataset. The supplied `Corona_NLP_test.csv` is also loaded and cleaned in the notebook, but it is not the source of the comparison metrics shown below.
 
 ## Project Workflow
