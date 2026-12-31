@@ -36,8 +36,6 @@ The original dataset contains five sentiment labels. They are consolidated into 
 | Positive, Extremely Positive | Positive |
 | Irrelevant | Removed |
 
-> **Evaluation note:** Model comparison metrics are calculated using stratified 80/20 train/test splits created from the cleaned training dataset. The supplied `Corona_NLP_test.csv` is also loaded and cleaned in the notebook, but it is not the source of the comparison metrics shown below.
-
 ## Project Workflow
 
 1. **Data loading and cleaning** — load the CSV files, handle missing values and duplicates, and remove irrelevant records.
