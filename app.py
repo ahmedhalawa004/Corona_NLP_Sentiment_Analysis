@@ -1,9 +1,7 @@
-import json
-import pickle
-import re
-import html
-from pathlib import Path
 
+import json
+import re
+import joblib
 import emoji
 import contractions
 import nltk
@@ -11,8 +9,8 @@ import numpy as np
 import streamlit as st
 import tensorflow as tf
 import torch
-import joblib
 
+from pathlib import Path
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
 from nltk.tokenize import TreebankWordTokenizer
@@ -29,7 +27,12 @@ st.set_page_config(
 )
 
 st.title("💬 Sentiment Analysis")
-st.write("Predict the sentiment of a tweet using a trained deep learning model.")
+
+st.write(
+    "Predict the sentiment of a tweet using a trained deep learning model."
+)
+
+st.info("Best Performing Model: DistilBERT")
 
 
 # ---------------- MODEL PATHS ----------------
@@ -53,9 +56,16 @@ def load_text_tools():
 
     nltk.download("stopwords", quiet=True)
     nltk.download("wordnet", quiet=True)
+    nltk.download("omw-1.4", quiet=True)
 
     stop_words = set(stopwords.words("english"))
-    stop_words -= {"no", "nor", "not", "never"}
+
+    stop_words.difference_update({
+        "not",
+        "no",
+        "nor",
+        "never"
+    })
 
     return (
         stop_words,
@@ -68,35 +78,33 @@ def clean_text(text):
 
     stop_words, lemmatizer, tokenizer = load_text_tools()
 
-    text = html.unescape(str(text)).lower()
+    text = str(text).lower()
 
     text = contractions.fix(text)
 
-    text = re.sub(r"<[^>]+>", " ", text)
+    text = re.sub(r"http\S+|www\S+", "", text)
 
-    text = re.sub(r"https?://\S+|www\.\S+", " ", text)
+    text = re.sub(r"<.*?>", "", text)
 
-    text = re.sub(r"@\w+", " ", text)
+    text = re.sub(r"@\w+", "", text)
 
     text = text.replace("#", "")
 
     text = emoji.demojize(text, delimiters=(" ", " "))
 
-    text = re.sub(r"\d+", " ", text)
-
-    text = re.sub(r"[^a-z\s]", " ", text)
+    text = re.sub(r"[^a-zA-Z\s]", " ", text)
 
     text = re.sub(r"\s+", " ", text).strip()
 
-    tokens = tokenizer.tokenize(text)
+    words = tokenizer.tokenize(text)
 
-    tokens = [
+    words = [
         lemmatizer.lemmatize(word)
-        for word in tokens
+        for word in words
         if word not in stop_words
     ]
 
-    return " ".join(tokens)
+    return " ".join(words)
 
 
 # ---------------- LOAD COMMON FILES ----------------
@@ -106,8 +114,7 @@ def load_common_files():
 
     label_encoder = joblib.load(LABEL_PATH)
 
-    with open(TOKENIZER_PATH, "rb") as file:
-        keras_tokenizer = pickle.load(file)
+    keras_tokenizer = joblib.load(TOKENIZER_PATH)
 
     with open(CONFIG_PATH, "r", encoding="utf-8") as file:
         sequence_config = json.load(file)
@@ -172,7 +179,11 @@ if st.button("Predict Sentiment", type="primary", use_container_width=True):
 
             if model_choice in ["BiLSTM", "Simple RNN"]:
 
-                model_path = LSTM_PATH if model_choice == "BiLSTM" else RNN_PATH
+                model_path = (
+                    LSTM_PATH
+                    if model_choice == "BiLSTM"
+                    else RNN_PATH
+                )
 
                 if not model_path.exists():
 
@@ -184,7 +195,9 @@ if st.button("Predict Sentiment", type="primary", use_container_width=True):
 
                 processed_text = clean_text(user_text)
 
-                sequence = keras_tokenizer.texts_to_sequences([processed_text])
+                sequence = keras_tokenizer.texts_to_sequences(
+                    [processed_text]
+                )
 
                 padded = pad_sequences(
                     sequence,
@@ -193,7 +206,10 @@ if st.button("Predict Sentiment", type="primary", use_container_width=True):
                     truncating="post"
                 )
 
-                probabilities = model.predict(padded, verbose=0)[0]
+                probabilities = model.predict(
+                    padded,
+                    verbose=0
+                )[0]
 
             else:
 
@@ -230,7 +246,10 @@ if st.button("Predict Sentiment", type="primary", use_container_width=True):
 
             st.subheader(f"Predicted Sentiment: {predicted_label}")
 
-            st.metric("Confidence", f"{confidence:.2%}")
+            st.metric(
+                "Confidence",
+                f"{confidence:.2%}"
+            )
 
             st.write("Class probabilities")
 
