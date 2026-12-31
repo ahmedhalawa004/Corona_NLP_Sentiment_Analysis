@@ -1,34 +1,46 @@
 # COVID-19 Twitter Sentiment Analysis
 
-An end-to-end Natural Language Processing (NLP) and deep learning project that classifies COVID-19-related tweets into **Positive**, **Neutral**, or **Negative** sentiment. The project compares three neural-network approaches — Simple RNN, BiLSTM, and DistilBERT — and deploys them in an interactive Streamlit web application.
+An end-to-end Natural Language Processing (NLP) and deep learning project that classifies COVID-19-related tweets into **Positive**, **Neutral**, or **Negative** sentiment. It compares three deep learning models — **Simple RNN**, **BiLSTM**, and **DistilBERT** — and provides an interactive Streamlit application for live predictions.
 
 <p align="center">
   <a href="https://coronanlpsentimentanalysis.streamlit.app/"><strong>🚀 Try the Live Streamlit App</strong></a>
 </p>
 
+---
+
 ## Project Overview
 
-The goal is to build and evaluate sentiment-classification models for short social-media text, then make the trained models available through a simple web interface.
+The objective of this project is to analyze the sentiment expressed in short social-media messages. The workflow covers dataset preparation, text preprocessing, exploratory data analysis, deep learning model development, evaluation, model saving, and deployment.
 
-The original dataset contains five sentiment labels. For this project, they are consolidated into three classes:
+Users can enter a tweet or text in the web application, select one of the trained models, and view the predicted sentiment together with its confidence and class probabilities.
 
-| Original label | Project label |
+## Live Demo
+
+**[Open the COVID-19 Twitter Sentiment Analysis App](https://coronanlpsentimentanalysis.streamlit.app/)**
+
+The application supports three sentiment classes:
+
+- **Positive**
+- **Neutral**
+- **Negative**
+
+## Dataset
+
+The project uses the Corona NLP Twitter sentiment dataset provided in the repository:
+
+- `Dataset/Corona_NLP_train.csv`
+- `Dataset/Corona_NLP_test.csv`
+
+The original dataset contains five sentiment labels. They are consolidated into three classes for this project:
+
+| Original labels | Final label |
 |---|---|
 | Extremely Negative, Negative | Negative |
 | Neutral | Neutral |
 | Positive, Extremely Positive | Positive |
 | Irrelevant | Removed |
 
-## Dataset
-
-The project uses the **Corona NLP** Twitter sentiment dataset, with the following files:
-
-- `Dataset/Corona_NLP_train.csv`
-- `Dataset/Corona_NLP_test.csv`
-
-The notebook loads both files, removes missing and duplicate records, and removes the `Irrelevant` class. It then maps the remaining sentiment labels to Positive, Neutral, and Negative.
-
-The cleaned training data contains **41,157 tweets**:
+After cleaning the training dataset and removing missing, duplicate, and irrelevant records, the resulting data contains **41,157 tweets**.
 
 | Sentiment | Number of tweets |
 |---|---:|
@@ -37,33 +49,36 @@ The cleaned training data contains **41,157 tweets**:
 | Neutral | 7,713 |
 | **Total** | **41,157** |
 
-## Workflow
+> **Evaluation note:** Model comparison metrics are calculated using stratified 80/20 train/test splits created from the cleaned training dataset. The supplied `Corona_NLP_test.csv` is also loaded and cleaned in the notebook, but it is not the source of the comparison metrics shown below.
 
-1. **Data loading and cleaning** — load the CSV files, remove missing values and duplicates, and exclude irrelevant records.
-2. **Label consolidation** — convert the original five sentiment labels into three classes.
-3. **Exploratory Data Analysis** — inspect class distribution and tweet-length patterns.
-4. **Text preprocessing** — lowercase text, expand contractions, remove URLs, HTML tags and user mentions, handle hashtags and emojis, remove non-alphabetic characters, tokenize, remove stop words while preserving negation words, and apply lemmatization.
-5. **Label encoding** — encode the three sentiment classes for model training.
-6. **Tokenization and padding** — prepare padded sequences for the Keras models and transformer tokenization for DistilBERT.
-7. **Model training and evaluation** — train Simple RNN, BiLSTM, and DistilBERT, then compare their classification metrics.
-8. **Model saving and deployment** — save the trained models and preprocessing artifacts, and load them in the Streamlit application.
+## Project Workflow
 
-> **Note on evaluation:** The notebook creates stratified 80/20 train/test splits from the cleaned training CSV for the model comparisons. The supplied `Corona_NLP_test.csv` is loaded and cleaned in the notebook, but the reported comparison metrics are calculated from the internal holdout splits.
+1. **Data loading and cleaning** — load the CSV files, handle missing values and duplicates, and remove irrelevant records.
+2. **Sentiment label consolidation** — combine the original five labels into Positive, Neutral, and Negative.
+3. **Exploratory Data Analysis (EDA)** — examine sentiment distribution and tweet-length patterns.
+4. **Text preprocessing** — lowercase text, expand contractions, remove URLs, HTML tags and user mentions, process hashtags and emojis, remove non-alphabetic characters, tokenize, remove stop words while preserving negations, and apply lemmatization.
+5. **Label encoding** — convert sentiment labels into numerical values.
+6. **Tokenization and padding** — prepare padded sequences for the Keras models and use the DistilBERT tokenizer for transformer inputs.
+7. **Model training and evaluation** — train Simple RNN, BiLSTM, and DistilBERT and compare their performance.
+8. **Model saving and deployment** — save trained models and preprocessing artifacts, then load them into the Streamlit application.
 
 ## Models
 
 ### 1. Simple RNN
-A recurrent neural network with an embedding layer, a SimpleRNN layer, dropout, and dense classification layers.
+
+A recurrent neural network that processes text sequences using an embedding layer and a SimpleRNN layer, followed by dropout and dense classification layers.
 
 ### 2. BiLSTM
-A bidirectional LSTM model designed to learn sequence information from both directions. It uses an embedding layer, bidirectional LSTM, dropout, and dense layers.
+
+A Bidirectional Long Short-Term Memory network that processes the sequence in both directions to capture contextual information from preceding and following words.
 
 ### 3. DistilBERT
-A pretrained `distilbert-base-uncased` transformer fine-tuned for three-class sentiment classification. The model uses the original tweet text and transformer tokenization with a maximum sequence length of 128.
+
+A pretrained `distilbert-base-uncased` transformer fine-tuned for three-class sentiment classification. It uses its own tokenizer and contextual representations to understand the relationships between words.
 
 ## Model Performance
 
-The following results are from the notebook's held-out evaluation data. Precision, recall, and F1-score use weighted averaging.
+The following results were obtained on the notebook's held-out evaluation data. Precision, recall, and F1-score use weighted averaging.
 
 | Model | Accuracy | Precision | Recall | F1-score |
 |---|---:|---:|---:|---:|
@@ -73,24 +88,28 @@ The following results are from the notebook's held-out evaluation data. Precisio
 
 **Best-performing model: DistilBERT**
 
-DistilBERT achieved the strongest results among the three tested models. It benefits from pretrained contextual representations, which help it capture relationships between words in a tweet.
+DistilBERT achieved the highest scores among the evaluated models. Its pretrained contextual representations and bidirectional self-attention help it capture relationships between words more effectively than the recurrent models in this experiment.
 
 ## Streamlit Application
 
-The deployed application allows users to:
+The web application provides an interactive interface where users can:
 
-- Enter or paste a tweet or any English text.
-- Select a model: **BiLSTM**, **DistilBERT**, or **Simple RNN**.
-- Run a sentiment prediction.
+- Enter or paste a tweet or English text.
+- Choose between **BiLSTM**, **DistilBERT**, and **Simple RNN**.
+- Generate a sentiment prediction.
 - View the predicted sentiment.
-- View the prediction confidence and probability for each sentiment class.
+- View the prediction confidence.
+- Inspect the probability assigned to each sentiment class.
 
-**Live application:** https://coronanlpsentimentanalysis.streamlit.app/
+**[Launch the Live App](https://coronanlpsentimentanalysis.streamlit.app/)**
 
 ## Repository Structure
 
 ```text
 Corona_NLP_Sentiment_Analysis/
+│
+├── .devcontainer/
+│   └── devcontainer.json
 │
 ├── Dataset/
 │   ├── Corona_NLP_train.csv
@@ -104,35 +123,28 @@ Corona_NLP_Sentiment_Analysis/
 │   ├── label_encoder.pkl
 │   └── sequence_config.json
 │
-├── .devcontainer/
-│   └── devcontainer.json
-│
 ├── Corona_NLP_Sentiment_Analysis.ipynb
 ├── app.py
 ├── requirements.txt
+├── .gitattributes
 └── README.md
 ```
 
 ## Run the Project Locally
 
-### Requirements
+### Prerequisites
 
-- Python 3.12 is recommended for the deployment environment.
+- Python 3.12
 - Git
-- Git LFS (required to download the DistilBERT model weights)
+- Git LFS
 - pip
 
-### 1. Install Git LFS and clone the repository
+### 1. Clone the repository
 
-Install [Git LFS](https://git-lfs.com/) and initialize it:
+The DistilBERT model weights are stored using Git LFS. Install and initialize Git LFS before cloning:
 
 ```bash
 git lfs install
-```
-
-Then clone the repository:
-
-```bash
 git clone https://github.com/ahmedhalawa215-stack/Corona_NLP_Sentiment_Analysis.git
 cd Corona_NLP_Sentiment_Analysis
 ```
@@ -143,7 +155,7 @@ cd Corona_NLP_Sentiment_Analysis
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\Activate.ps1
+.venv\\Scripts\\Activate.ps1
 ```
 
 ### 3. Install dependencies
@@ -153,39 +165,39 @@ python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 4. Run the Streamlit app
+### 4. Run the Streamlit application
 
 ```bash
 streamlit run app.py
 ```
 
-The application will be available at the local URL shown in the terminal, usually:
+Open the local URL displayed in the terminal, usually:
 
 ```text
 http://localhost:8501
 ```
 
-The trained model files in `saved_models/` must remain in their expected locations for the application to load them. The DistilBERT `model.safetensors` weights are stored with Git LFS, so Git LFS must be installed when cloning the repository.
+Keep the `saved_models/` directory and its contents in their expected locations so that the application can load the trained models and preprocessing artifacts.
 
-## Technologies
+## Technologies Used
 
 - **Python** — core programming language
-- **Pandas and NumPy** — data handling
+- **Pandas and NumPy** — data handling and numerical operations
 - **NLTK** — tokenization, stop-word removal, and lemmatization
 - **emoji and contractions** — text normalization
-- **TensorFlow / Keras** — Simple RNN and BiLSTM
+- **TensorFlow / Keras** — Simple RNN and BiLSTM models
 - **Hugging Face Transformers** — DistilBERT
-- **PyTorch** — transformer model inference and training
+- **PyTorch** — transformer inference and training
 - **Scikit-learn** — label encoding and evaluation metrics
-- **Matplotlib and Seaborn** — exploratory visualizations
+- **Matplotlib and Seaborn** — data visualization
 - **Streamlit** — interactive web application
 
 ## Limitations
 
-- The models are trained for English-language text.
-- Sarcasm, irony, slang, and context-dependent expressions can be difficult to classify correctly.
+- The models are trained on English-language tweets.
+- Sarcasm, irony, slang, and context-dependent expressions may be difficult to classify correctly.
 - A high confidence score does not guarantee that a prediction is correct.
-- The model is focused on sentiment in COVID-19-related Twitter data, so performance may differ on unrelated text domains.
+- The training data focuses on COVID-19-related Twitter content, so results may differ when the models are used on unrelated text domains.
 
 ## Author
 
@@ -195,4 +207,4 @@ The trained model files in `saved_models/` must remain in their expected locatio
 
 ---
 
-This project was developed for educational purposes as a practical application of NLP, deep learning, model evaluation, and Streamlit deployment.
+This project was developed for educational purposes to demonstrate practical skills in Natural Language Processing, deep learning, model evaluation, and Streamlit deployment.
