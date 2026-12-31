@@ -119,9 +119,18 @@ Corona_NLP_Sentiment_Analysis/
 
 - Python 3.12 is recommended for the deployment environment.
 - Git
+- Git LFS (required to download the DistilBERT model weights)
 - pip
 
-### 1. Clone the repository
+### 1. Install Git LFS and clone the repository
+
+Install [Git LFS](https://git-lfs.com/) and initialize it:
+
+```bash
+git lfs install
+```
+
+Then clone the repository:
 
 ```bash
 git clone https://github.com/ahmedhalawa215-stack/Corona_NLP_Sentiment_Analysis.git
@@ -156,7 +165,7 @@ The application will be available at the local URL shown in the terminal, usuall
 http://localhost:8501
 ```
 
-The trained model files in `saved_models/` must remain in their expected locations for the application to load them.
+The trained model files in `saved_models/` must remain in their expected locations for the application to load them. The DistilBERT `model.safetensors` weights are stored with Git LFS, so Git LFS must be installed when cloning the repository.
 
 ## Technologies
 
