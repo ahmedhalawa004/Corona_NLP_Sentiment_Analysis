@@ -2,10 +2,6 @@
 
 An end-to-end Natural Language Processing (NLP) and deep learning project that classifies COVID-19-related tweets into **Positive**, **Neutral**, or **Negative** sentiment. It compares three deep learning models — **Simple RNN**, **BiLSTM**, and **DistilBERT** — and provides an interactive Streamlit application for live predictions.
 
-<p align="center">
-  <a href="https://coronanlpsentimentanalysis.streamlit.app/"><strong>🚀 Try the Live Streamlit App</strong></a>
-</p>
-
 ---
 
 ## Project Overview
@@ -100,8 +96,6 @@ The web application provides an interactive interface where users can:
 - View the predicted sentiment.
 - View the prediction confidence.
 - Inspect the probability assigned to each sentiment class.
-
-**[Launch the Live App](https://coronanlpsentimentanalysis.streamlit.app/)**
 
 ## Repository Structure
 
